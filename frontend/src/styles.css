@@ -1,0 +1,464 @@
+html {
+  scroll-padding-top: 110px;
+  scroll-behavior: smooth;
+}
+
+:root {
+  --moka-primary: #5c3a21;
+  --moka-secondary: #e8a87c;
+  --moka-crema: #fdfaf5;
+  --moka-sand: #e9d0a9;
+  --white: #ffffff;
+  --dark-bg: #f8f5f2;
+}
+
+body {
+  background-color: var(--moka-crema);
+  margin: 0;
+}
+
+.page-offset {
+  padding-top: 110px;
+  padding-bottom: 60px;
+}
+
+/* ==========================================================================
+   UTILIDADES MOKA
+   ========================================================================== */
+.bg-moka {
+  background-color: var(--moka-primary) !important;
+  color: var(--white);
+}
+
+.text-brown {
+  color: var(--moka-primary) !important;
+}
+
+.btn-moka {
+  background: linear-gradient(135deg, var(--moka-primary), #7a4a2a);
+  color: var(--white);
+  border: none;
+  transition: 0.25s ease;
+}
+
+.btn-moka:hover:not(:disabled) {
+  background: var(--moka-secondary);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+.btn-moka:disabled {
+  opacity: 0.65;
+  color: var(--white);
+}
+
+.moka-card {
+  background-color: var(--white);
+  border: none;
+  border-radius: 25px;
+  box-shadow: 0 15px 35px rgba(92, 58, 33, 0.08);
+}
+
+.form-control-moka {
+  border-radius: 15px;
+  border: 1px solid var(--moka-sand);
+  background-color: #fffcf9;
+  padding: 12px 18px;
+  color: var(--moka-primary);
+}
+
+.form-control-moka:focus {
+  box-shadow: 0 0 0 4px rgba(232, 168, 124, 0.22);
+  border-color: var(--moka-secondary);
+  background-color: var(--white);
+}
+
+/* ==========================================================================
+   NAVBAR DINÁMICO
+   ========================================================================== */
+.transition-nav {
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 20px 0;
+  background-color: transparent !important;
+}
+
+.logo-moka {
+  transition: all 0.35s ease;
+  width: 140px;
+}
+
+#mainNav.nav-solid {
+  background-color: rgba(253, 250, 245, 0.98) !important;
+  box-shadow: 0 4px 12px rgba(92, 58, 33, 0.08);
+  padding: 10px 0;
+}
+
+#mainNav.nav-solid .nav-link,
+#mainNav.nav-solid .nav-link i,
+#mainNav.nav-solid .dropdown-toggle {
+  color: var(--moka-primary) !important;
+  font-size: 0.85rem;
+}
+
+#mainNav.nav-solid .logo-moka {
+  width: 68px !important;
+}
+
+#mainNav.nav-solid .navbar-toggler-icon {
+  filter: invert(24%) sepia(13%) saturate(3015%) hue-rotate(345deg) brightness(93%) contrast(89%);
+}
+
+@media (max-width: 991.98px) {
+  #offcanvasMoka {
+    background-color: var(--dark-bg);
+  }
+
+  #offcanvasMoka .nav-link {
+    color: var(--moka-primary) !important;
+    font-size: 1.05rem;
+    padding: 12px 0 !important;
+    border-bottom: 1px solid rgba(92, 58, 33, 0.1);
+    width: 100%;
+    text-align: center;
+  }
+
+  #offcanvasMoka .dropdown-menu {
+    background-color: transparent;
+    border: none;
+    box-shadow: none !important;
+    text-align: center;
+  }
+
+  #offcanvasMoka .dropdown-item {
+    color: var(--moka-primary);
+  }
+}
+
+/* ==========================================================================
+   HOME: CARRUSEL, CATEGORÍAS Y BIENVENIDA
+   ========================================================================== */
+.object-fit-cover {
+  object-fit: cover;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 1;
+}
+
+.carousel-caption {
+  z-index: 2;
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.category-card {
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.category-card:hover {
+  transform: translateY(-8px);
+  background-color: var(--moka-primary) !important;
+  color: var(--white) !important;
+}
+
+.icon-box {
+  width: 80px;
+  height: 80px;
+  background-color: #f8f9fa;
+  color: var(--moka-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-bg-moka {
+  background-color: #2c1b0e !important;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)), url('/images/moka-cafe.jpeg') !important;
+  background-size: cover;
+  background-position: center;
+  border: none !important;
+  color: var(--white);
+}
+
+.social-btn {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--white);
+  transition: 0.3s;
+  text-decoration: none;
+}
+
+.instagram { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); }
+.facebook { background-color: #1877f2; }
+.tiktok { background-color: #000000; }
+
+/* ==========================================================================
+   NOSOTROS (ABOUT)
+   ========================================================================== */
+.nosotros-header {
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/images/fondo-nosotros.jpg');
+  background-color: var(--moka-primary);
+  background-size: cover;
+  background-position: center;
+  padding: 165px 0 80px;
+  color: var(--white);
+  text-align: center;
+}
+
+.img-nosotros-container {
+  position: relative;
+  padding: 15px;
+}
+
+.img-nosotros-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 80%;
+  height: 80%;
+  border: 8px solid var(--moka-secondary);
+  border-radius: 2.5rem;
+  z-index: -1;
+  transform: translate(-15px, -15px);
+}
+
+.img-nosotros {
+  border-radius: 2.5rem !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s ease;
+}
+
+.img-nosotros:hover {
+  transform: scale(1.02);
+}
+
+.card-valores {
+  background-color: var(--white);
+  border: none;
+  border-radius: 20px;
+  padding: 30px;
+  transition: 0.3s;
+  border-bottom: 5px solid var(--moka-primary);
+}
+
+.card-valores:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 30px rgba(92, 58, 33, 0.1);
+}
+
+.card-valores i {
+  font-size: 2.5rem;
+  color: var(--moka-secondary);
+  margin-bottom: 18px;
+  display: block;
+}
+
+.separator-moka {
+  width: 60px;
+  height: 4px;
+  background-color: var(--moka-secondary);
+  margin: 20px 0;
+  border-radius: 2px;
+}
+
+.quote-moka {
+  font-style: italic;
+  border-left: 4px solid var(--moka-primary);
+  padding-left: 20px;
+  margin: 26px 0;
+  color: #666;
+}
+
+/* ==========================================================================
+   CONTACTO
+   ========================================================================== */
+.icon-box-contacto {
+  background-color: var(--moka-sand);
+  color: var(--moka-primary);
+  width: 65px;
+  height: 65px;
+  min-width: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.icon-box-contacto:hover {
+  background-color: var(--moka-secondary);
+  color: var(--white);
+  transform: scale(1.08) rotate(-8deg);
+}
+
+/* ==========================================================================
+   CARTA Y CARRITO
+   ========================================================================== */
+.carta-header {
+  background: linear-gradient(135deg, var(--moka-primary) 0%, #8b5a2b 50%, var(--moka-secondary) 100%);
+  background-color: var(--moka-primary);
+  padding: 150px 0 60px;
+  color: var(--white);
+}
+
+.carta-header h1 {
+  font-size: 3.2rem;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.product-card {
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 34px rgba(92, 58, 33, 0.2) !important;
+}
+
+.product-card .card-img-top {
+  height: 210px !important;
+  width: 100% !important;
+  object-fit: cover !important;
+  transition: transform 0.45s ease;
+}
+
+.product-card:hover .card-img-top {
+  transform: scale(1.06);
+}
+
+.icono-categoria {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--moka-primary);
+  color: var(--white);
+  margin-right: 14px;
+}
+
+.icono-jugos { background: #ee5a24; }
+.icono-cafes { background: #6b3e26; }
+.icono-sandwiches,
+.icono-sanguches { background: #d35400; }
+.icono-postres { background: #c0392b; }
+.icono-extras { background: #16a085; }
+
+.cart-float {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: var(--moka-secondary);
+  color: var(--white);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  z-index: 1040;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.cart-float:hover {
+  transform: scale(1.08) translateY(-4px);
+  background-color: var(--moka-primary);
+}
+
+/* ==========================================================================
+   FLOTANTES WHATSAPP Y BACK TO TOP
+   ========================================================================== */
+.whatsapp-float {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #25d366;
+  color: var(--white);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  z-index: 1040;
+  text-decoration: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.whatsapp-float:hover {
+  transform: scale(1.1) rotate(8deg);
+  color: var(--white);
+}
+
+.tooltip-text {
+  visibility: hidden;
+  position: absolute;
+  right: 72px;
+  background-color: #333;
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.whatsapp-float:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+#backToTop {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--moka-primary), var(--moka-secondary));
+  color: var(--white);
+  border: none;
+  z-index: 1030;
+}
+
+/* ==========================================================================
+   AUTH Y ADMIN TABS
+   ========================================================================== */
+.login-card {
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border: none;
+}
+
+.nav-tabs .nav-link {
+  color: var(--moka-primary);
+  font-weight: 600;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--white);
+  background-color: var(--moka-primary);
+  border-color: var(--moka-primary);
+}

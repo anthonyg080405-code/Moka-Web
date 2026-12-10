@@ -1,0 +1,414 @@
+<section class="container page-offset" style="min-height: 82vh;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold text-brown mb-1">
+        <i class="bi bi-gear-fill me-2"></i>Panel de Gestión MOKA
+      </h2>
+      <p class="text-muted mb-0">Administración de productos, categorías y pedidos en tiempo real</p>
+    </div>
+  </div>
+
+  @if (alert(); as msg) {
+    <div class="alert alert-dismissible fade show rounded-4 shadow-sm mb-4" [class]="'alert-' + msg.type" role="alert">
+      <i class="bi bi-info-circle-fill me-2"></i> {{ msg.text }}
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="dismissAlert()"></button>
+    </div>
+  }
+
+  <!-- Pestañas -->
+  <ul class="nav nav-tabs mb-4 border-bottom-0">
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link rounded-top-3 px-4"
+        [class.active]="activeTab() === 'products'"
+        (click)="selectTab('products')"
+      >
+        <i class="bi bi-box-seam me-2"></i>Productos ({{ products().length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link rounded-top-3 px-4"
+        [class.active]="activeTab() === 'categories'"
+        (click)="selectTab('categories')"
+      >
+        <i class="bi bi-tags me-2"></i>Categorías ({{ categories().length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        type="button"
+        class="nav-link rounded-top-3 px-4"
+        [class.active]="activeTab() === 'orders'"
+        (click)="selectTab('orders')"
+      >
+        <i class="bi bi-receipt me-2"></i>Pedidos ({{ orders().length }})
+      </button>
+    </li>
+  </ul>
+
+  <!-- TAB PRODUCTOS -->
+  @if (activeTab() === 'products') {
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div class="input-group" style="max-width: 420px;">
+        <input
+          type="text"
+          class="form-control rounded-start-pill"
+          placeholder="Buscar por nombre (JPQL)..."
+          [formControl]="searchControl"
+          (keyup.enter)="searchProducts()"
+        />
+        <button type="button" class="btn btn-moka px-3" (click)="searchProducts()">
+          <i class="bi bi-search"></i>
+        </button>
+        @if (searchControl.value) {
+          <button type="button" class="btn btn-outline-secondary rounded-end-pill" (click)="clearSearch()">
+            Limpiar
+          </button>
+        }
+      </div>
+
+      <button type="button" class="btn btn-moka rounded-pill shadow-sm px-4" (click)="openNewProductModal()">
+        <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+      </button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+      @if (loadingProducts()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-brown"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">ID</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of products(); track p.id) {
+                <tr>
+                  <td class="ps-4 fw-bold text-muted">#{{ p.id }}</td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img [src]="p.image" [alt]="p.alt" width="44" height="44" class="rounded-3 object-fit-cover" />
+                      <span class="fw-bold">{{ p.name }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-brown border">{{ p.category.title }}</span>
+                  </td>
+                  <td class="text-success fw-bold">S/ {{ p.price | number:'1.2-2' }}</td>
+                  <td class="text-center">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary rounded-circle me-2"
+                      title="Editar"
+                      (click)="openEditProductModal(p)"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger rounded-circle"
+                      title="Eliminar"
+                      (click)="deleteProduct(p)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-muted">No hay productos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TAB CATEGORÍAS -->
+  @if (activeTab() === 'categories') {
+    <div class="d-flex justify-content-end mb-3">
+      <button type="button" class="btn btn-moka rounded-pill shadow-sm px-4" (click)="openNewCategoryModal()">
+        <i class="bi bi-plus-lg me-1"></i> Nueva Categoría
+      </button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+      @if (loadingCategories()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-brown"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">ID</th>
+                <th>Ícono</th>
+                <th>Título</th>
+                <th>Clase Ícono</th>
+                <th>Clase Color</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of categories(); track c.id) {
+                <tr>
+                  <td class="ps-4 fw-bold text-muted">#{{ c.id }}</td>
+                  <td>
+                    <span class="icono-categoria m-0" [class]="c.colorClass" style="width: 36px; height: 36px;">
+                      <i class="bi" [class]="c.iconClass"></i>
+                    </span>
+                  </td>
+                  <td class="fw-bold">{{ c.title }}</td>
+                  <td><code>{{ c.iconClass }}</code></td>
+                  <td><code>{{ c.colorClass }}</code></td>
+                  <td class="text-center">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary rounded-circle me-2"
+                      title="Editar"
+                      (click)="openEditCategoryModal(c)"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger rounded-circle"
+                      title="Eliminar"
+                      (click)="deleteCategory(c)"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">No hay categorías registradas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TAB PEDIDOS -->
+  @if (activeTab() === 'orders') {
+    <div class="d-flex justify-content-end mb-3">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="loadOrders()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refrescar pedidos
+      </button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+      @if (loadingOrders()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-brown"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Pedido</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Detalle</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Cambiar estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of orders(); track o.id) {
+                <tr>
+                  <td class="ps-4 fw-bold text-brown">#MOKA-{{ o.id }}</td>
+                  <td class="fw-semibold">{{ o.username }}</td>
+                  <td class="small text-muted">{{ o.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="small">
+                    @for (item of o.items; track item.productId) {
+                      <div>{{ item.quantity }}× {{ item.productName }}</div>
+                    }
+                    @if (o.notes) {
+                      <div class="text-muted fst-italic">Nota: {{ o.notes }}</div>
+                    }
+                  </td>
+                  <td class="fw-bold text-success">S/ {{ o.total | number:'1.2-2' }}</td>
+                  <td>
+                    <span class="badge rounded-pill" [class]="statusMeta[o.status].badgeClass">
+                      {{ statusMeta[o.status].label }}
+                    </span>
+                  </td>
+                  <td>
+                    <select
+                      class="form-select form-select-sm rounded-pill"
+                      [value]="o.status"
+                      (change)="onOrderStatusChange(o.id, $event)"
+                    >
+                      @for (opt of statusOptions; track opt) {
+                        <option [value]="opt">{{ statusMeta[opt].label }}</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">Aún no hay pedidos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<!-- MODAL PRODUCTO -->
+@if (productModalOpen()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header bg-moka text-white rounded-top-4">
+          <h5 class="modal-title fw-bold">
+            {{ editingProductId() ? 'Editar Producto' : 'Nuevo Producto' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeProductModal()"></button>
+        </div>
+
+        <form [formGroup]="productForm" (ngSubmit)="saveProduct()" novalidate>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted">Nombre</label>
+              <input type="text" formControlName="name" class="form-control rounded-3" placeholder="Ej. Café Moka" />
+              @if (productForm.controls.name.touched && productForm.controls.name.errors) {
+                <small class="text-danger">Nombre obligatorio (2 a 100 caracteres).</small>
+              }
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold text-muted">Precio (S/)</label>
+                <input type="number" step="0.10" formControlName="price" class="form-control rounded-3" />
+                @if (productForm.controls.price.touched && productForm.controls.price.errors) {
+                  <small class="text-danger">Debe ser mayor a 0.</small>
+                }
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold text-muted">Categoría</label>
+                <select formControlName="categoryId" class="form-select rounded-3">
+                  @for (c of categories(); track c.id) {
+                    <option [ngValue]="c.id">{{ c.title }}</option>
+                  }
+                </select>
+                @if (productForm.controls.categoryId.touched && productForm.controls.categoryId.errors) {
+                  <small class="text-danger">Selecciona una categoría.</small>
+                }
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted">Imagen (ruta o URL)</label>
+              <input type="text" formControlName="image" class="form-control rounded-3" />
+              @if (productForm.controls.image.touched && productForm.controls.image.errors) {
+                <small class="text-danger">La ruta de imagen es obligatoria.</small>
+              }
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label fw-bold text-muted">Texto alternativo (alt)</label>
+              <input type="text" formControlName="alt" class="form-control rounded-3" placeholder="Descripción corta" />
+              @if (productForm.controls.alt.touched && productForm.controls.alt.errors) {
+                <small class="text-danger">El texto alternativo es obligatorio.</small>
+              }
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 bg-light rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill fw-bold" (click)="closeProductModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-moka rounded-pill fw-bold px-4" [disabled]="savingProduct()">
+              {{ savingProduct() ? 'Guardando...' : 'Guardar Producto' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" (click)="closeProductModal()"></div>
+}
+
+<!-- MODAL CATEGORÍA -->
+@if (categoryModalOpen()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header bg-moka text-white rounded-top-4">
+          <h5 class="modal-title fw-bold">
+            {{ editingCategoryId() ? 'Editar Categoría' : 'Nueva Categoría' }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeCategoryModal()"></button>
+        </div>
+
+        <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()" novalidate>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted">Título</label>
+              <input type="text" formControlName="title" class="form-control rounded-3" placeholder="Ej. Infusiones" />
+              @if (categoryForm.controls.title.touched && categoryForm.controls.title.errors) {
+                <small class="text-danger">Título obligatorio (2 a 60 caracteres).</small>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-muted">Ícono Bootstrap (ej. bi-cup-hot-fill)</label>
+              <input type="text" formControlName="iconClass" class="form-control rounded-3" list="mokaIcons" />
+              <datalist id="mokaIcons">
+                <option value="bi-cup-hot-fill"></option>
+                <option value="bi-droplet-fill"></option>
+                <option value="bi-cake2-fill"></option>
+                <option value="bi-egg-fried"></option>
+                <option value="bi-star-fill"></option>
+              </datalist>
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label fw-bold text-muted">Color de insignia</label>
+              <select formControlName="colorClass" class="form-select rounded-3">
+                @for (cc of colorClasses; track cc.value) {
+                  <option [value]="cc.value">{{ cc.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer border-0 bg-light rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill fw-bold" (click)="closeCategoryModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-moka rounded-pill fw-bold px-4" [disabled]="savingCategory()">
+              {{ savingCategory() ? 'Guardando...' : 'Guardar Categoría' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" (click)="closeCategoryModal()"></div>
+}

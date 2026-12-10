@@ -1,0 +1,185 @@
+<nav
+  class="navbar navbar-expand-lg fixed-top transition-nav"
+  [class.nav-solid]="isSolidNav()"
+  [class.navbar-light]="isSolidNav()"
+  [class.navbar-dark]="!isSolidNav()"
+  [class.bg-transparent]="!isSolidNav()"
+  id="mainNav"
+>
+  <div class="container-fluid px-lg-5 position-relative">
+    <button
+      class="navbar-toggler border-0 shadow-none"
+      type="button"
+      aria-label="Abrir menú"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <a
+      class="navbar-brand d-lg-none m-0"
+      routerLink="/"
+      (click)="closeMenus()"
+      style="position: absolute; left: 50%; transform: translateX(-50%);"
+    >
+      <img src="/images/Logo.jpeg" alt="Moka" width="55" class="rounded-circle shadow-sm" />
+    </a>
+
+    <div
+      class="offcanvas offcanvas-start"
+      [class.show]="mobileMenuOpen()"
+      [style.visibility]="mobileMenuOpen() ? 'visible' : null"
+      tabindex="-1"
+      id="offcanvasMoka"
+    >
+      <div class="offcanvas-header d-lg-none border-bottom">
+        <h5 class="offcanvas-title fw-bold text-brown">MENÚ MOKA</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeMenus()"></button>
+      </div>
+
+      <div class="offcanvas-body align-items-center">
+        <ul class="navbar-nav w-100 justify-content-lg-end align-items-center">
+          <li class="nav-item">
+            <a
+              class="nav-link fw-semibold text-uppercase px-3"
+              routerLink="/"
+              routerLinkActive="text-warning"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeMenus()"
+            >
+              INICIO
+            </a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link fw-semibold text-uppercase px-3"
+              routerLink="/nosotros"
+              routerLinkActive="text-warning"
+              (click)="closeMenus()"
+            >
+              QUIENES SOMOS
+            </a>
+          </li>
+        </ul>
+
+        <a
+          class="navbar-brand d-none d-lg-flex align-items-center justify-content-center mx-4"
+          routerLink="/"
+          (click)="closeMenus()"
+        >
+          <img src="/images/Logo.jpeg" alt="Moka Logo" width="150" class="rounded-circle logo-moka shadow-sm" />
+        </a>
+
+        <ul class="navbar-nav w-100 justify-content-lg-start align-items-center">
+          <li class="nav-item dropdown position-relative">
+            <button
+              type="button"
+              class="nav-link fw-semibold text-uppercase px-3 dropdown-toggle btn btn-link text-decoration-none"
+              (click)="toggleDropdown()"
+            >
+              NUESTRA CARTA
+            </button>
+            <ul class="dropdown-menu border-0 shadow-sm rounded-4" [class.show]="dropdownOpen()">
+              <li>
+                <a class="dropdown-item py-2 fw-semibold" routerLink="/carta" (click)="closeMenus()">
+                  Ver toda la carta
+                </a>
+              </li>
+              @for (cat of categories(); track cat.id) {
+                <li>
+                  <a
+                    class="dropdown-item py-2"
+                    routerLink="/carta"
+                    [fragment]="getAnchor(cat.title)"
+                    (click)="closeMenus()"
+                  >
+                    {{ cat.title }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a
+              class="nav-link fw-semibold text-uppercase px-3"
+              routerLink="/contacto"
+              routerLinkActive="text-warning"
+              (click)="closeMenus()"
+            >
+              CONTÁCTANOS
+            </a>
+          </li>
+
+          @if (auth.isAuthenticated()) {
+            <li class="nav-item">
+              <a
+                class="nav-link fw-semibold text-uppercase px-3"
+                routerLink="/mis-pedidos"
+                routerLinkActive="text-warning"
+                (click)="closeMenus()"
+              >
+                MIS PEDIDOS
+              </a>
+            </li>
+          }
+
+          @if (!auth.isAuthenticated()) {
+            <li class="nav-item d-flex gap-2 ms-lg-3 mt-3 mt-lg-0">
+              <a
+                class="btn rounded-pill btn-sm fw-bold px-3"
+                [class.btn-outline-dark]="isSolidNav()"
+                [class.btn-outline-light]="!isSolidNav()"
+                routerLink="/login"
+                (click)="closeMenus()"
+              >
+                Ingresar
+              </a>
+              <a
+                class="btn btn-warning rounded-pill btn-sm fw-bold px-3 text-dark"
+                routerLink="/register"
+                (click)="closeMenus()"
+              >
+                Registro
+              </a>
+            </li>
+          } @else {
+            @if (auth.isAdmin()) {
+              <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                <a
+                  class="btn btn-moka rounded-pill btn-sm fw-bold px-3"
+                  routerLink="/admin"
+                  (click)="closeMenus()"
+                >
+                  <i class="bi bi-gear-fill me-1"></i> Panel Admin
+                </a>
+              </li>
+            }
+
+            <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+              <span
+                class="badge rounded-pill px-3 py-2"
+                [class.bg-moka]="isSolidNav()"
+                [class.bg-light]="!isSolidNav()"
+                [class.text-dark]="!isSolidNav()"
+              >
+                <i class="bi bi-person-circle me-1"></i> {{ auth.username() }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-danger rounded-pill btn-sm fw-bold px-3"
+                (click)="logout()"
+              >
+                Salir
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+@if (mobileMenuOpen()) {
+  <div class="offcanvas-backdrop fade show d-lg-none" (click)="closeMenus()"></div>
+}

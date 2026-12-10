@@ -1,0 +1,171 @@
+<header id="home">
+  <div id="heroCarousel" class="carousel slide carousel-fade">
+    <div class="carousel-indicators">
+      @for (slide of slides; track slide.title; let i = $index) {
+        <button
+          type="button"
+          [class.active]="activeSlide() === i"
+          [attr.aria-label]="'Slide ' + (i + 1)"
+          (click)="goToSlide(i)"
+        ></button>
+      }
+    </div>
+
+    <div class="carousel-inner">
+      @for (slide of slides; track slide.title; let i = $index) {
+        <div class="carousel-item vh-100" [class.active]="activeSlide() === i">
+          <div class="overlay"></div>
+          <img [src]="slide.image" class="d-block w-100 h-100 object-fit-cover" [alt]="slide.alt" />
+          <div class="carousel-caption d-flex flex-column h-100 align-items-center justify-content-center">
+            <h2 class="display-2 fw-bold">{{ slide.title }}</h2>
+            <p class="lead fs-3">{{ slide.subtitle }}</p>
+            <a routerLink="/carta" class="btn btn-moka btn-lg rounded-pill px-4 mt-3 shadow">
+              Ver nuestra Carta <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+
+    <button class="carousel-control-prev" type="button" aria-label="Anterior" (click)="prevSlide()">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" aria-label="Siguiente" (click)="nextSlide()">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</header>
+
+<section class="py-5 bg-light">
+  <div class="container text-center">
+    <h2 class="display-5 fw-bold text-brown mb-2">¡Bienvenido a MOKA!</h2>
+    <p class="lead mb-5">Lo mejor de la fruta y el café en el corazón de La Esperanza.</p>
+
+    <div class="row justify-content-center g-4">
+      @for (cat of categories(); track cat.id) {
+        <div class="col-6 col-md-3">
+          <div class="category-card p-4 bg-white shadow-sm rounded-4 position-relative h-100">
+            <div class="icon-box mb-3 mx-auto">
+              <i class="bi fs-1" [class]="cat.iconClass"></i>
+            </div>
+            <h5 class="fw-bold">{{ cat.title }}</h5>
+            <a routerLink="/carta" [fragment]="getAnchor(cat.title)" class="stretched-link"></a>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-6 col-md-3">
+          <div class="category-card p-4 bg-white shadow-sm rounded-4 position-relative">
+            <div class="icon-box mb-3 mx-auto"><i class="bi bi-cup-hot fs-1"></i></div>
+            <h5 class="fw-bold">Explorar Carta</h5>
+            <a routerLink="/carta" class="stretched-link"></a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white overflow-hidden">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <div class="p-4 p-md-5 bg-moka text-white rounded-5 shadow-lg position-relative">
+          <h3 class="fw-bold mb-4">
+            <i class="bi bi-clock-history me-2 text-warning"></i> Horarios de Atención
+          </h3>
+          <div class="d-flex justify-content-between mb-3 border-bottom border-white border-opacity-25 pb-2">
+            <span>Lunes a Sábado</span>
+            <span>7:30 AM - 9:30 PM</span>
+          </div>
+          <div class="d-flex justify-content-between mb-4 pb-2 border-bottom border-white border-opacity-25">
+            <span>Domingos</span>
+            <span class="badge bg-warning text-dark">¡Recargando energías!</span>
+          </div>
+          <p class="small opacity-75 mt-3">
+            MOKA surge como un emprendimiento familiar en La Esperanza, rescatando la calidez del hogar en cada taza.
+            Trabajamos con productores locales para brindarte frescura garantizada.
+          </p>
+          <a routerLink="/nosotros" class="btn btn-outline-light rounded-pill px-4 mt-3">Nuestra Historia</a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="map-container rounded-5 shadow-sm overflow-hidden" style="height: 350px;">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d826.5013967941619!2d-79.0434616401079!3d-8.07527169349749!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad3ddfc67e4c3b%3A0x5ce964f4469fa124!2sBenito%20Juarez%201576%2C%20La%20Esperanza%2013012!5e0!3m2!1ses-419!2spe!4v1778541527574!5m2!1ses-419!2spe"
+            width="100%"
+            height="350"
+            style="border:0;"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Ubicación MOKA"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-whatsapp-float />
+<app-back-to-top />
+
+@if (showWelcomeModal()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-bg-moka shadow-lg border-0" style="border-radius: 25px;">
+        <div class="modal-header bg-moka text-white border-0 py-4 justify-content-center" style="border-radius: 25px 25px 0 0;">
+          <div class="text-center">
+            <h4 class="modal-title fw-bold">¡Únete a la Familia MOKA!</h4>
+            <p class="mb-0 small">Y obtén beneficios exclusivos al instante</p>
+          </div>
+        </div>
+        <div class="modal-body p-4 p-md-5 text-center">
+          <p class="fs-5 mb-4 text-white">
+            Síguenos en nuestras redes y obtén un <br />
+            <span class="fw-bold text-warning" style="font-size: 1.5rem;">15% de DESCUENTO</span> <br />
+            en tu consumo de hoy.
+          </p>
+          <div class="d-flex justify-content-center gap-4 mb-4">
+            <a
+              href="https://www.instagram.com/mokajugueriaycafe?igsh=bWFzM3AyMjI3bHZu"
+              target="_blank"
+              rel="noopener"
+              class="social-btn instagram shadow-sm"
+            >
+              <i class="bi bi-instagram"></i>
+            </a>
+            <a href="https://www.facebook.com" target="_blank" rel="noopener" class="social-btn facebook shadow-sm">
+              <i class="bi bi-facebook"></i>
+            </a>
+            <a href="https://surli.cc/cfjjvh" target="_blank" rel="noopener" class="social-btn tiktok shadow-sm">
+              <i class="bi bi-tiktok"></i>
+            </a>
+          </div>
+
+          <div class="bg-light p-3 rounded-4 mb-4 text-dark">
+            @if (!couponClaimed()) {
+              <p class="small text-muted mb-2">Una vez que nos sigas, presiona aquí:</p>
+              <button type="button" class="btn btn-moka w-100 rounded-pill py-2 shadow-sm" (click)="claimCoupon()">
+                ¡YA LOS SIGO, DAME MI CUPÓN!
+              </button>
+            } @else {
+              <div class="alert alert-success mb-0 rounded-3">
+                ¡Felicidades! Tu código es: <strong>MOKAFAM15</strong>. Muéstralo en caja.
+              </div>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-link text-white-50 small text-decoration-none"
+            (click)="closeWelcomeModal()"
+          >
+            Cerrar ventana
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" (click)="closeWelcomeModal()"></div>
+}
